@@ -15,9 +15,21 @@ export default function PaletteGeneratorPage()
 
     const [palette, setPalette] = useState<{color: string, locked: boolean}[]>([]);
 
-    const [copiedColor, setCopiedColor] = useState<string>('');
+    const [chosenColor, setChosenColor] = useState<string>('');
 
-    const [notifVisible, setNotifVisible] = useState<boolean>(false);
+    const [action, setAction] = useState<string>('');
+
+
+
+    const clearAction = (duration = 2000) => {
+
+        setTimeout(() => {
+
+            setAction('');
+
+        }, duration);
+
+    }
 
 
     const handleGeneratePalette = (nbColors: number = 11) =>
@@ -57,15 +69,11 @@ export default function PaletteGeneratorPage()
 
         navigator.clipboard.writeText(colorToCopy);
 
-        setCopiedColor(colorToCopy);
+        setAction('copy');
 
-        setNotifVisible(true);
+        setChosenColor(colorToCopy);
 
-        setTimeout(() => {
-
-            setNotifVisible(false);
-
-        }, 3000);
+        clearAction();
 
     }
 
@@ -80,15 +88,25 @@ export default function PaletteGeneratorPage()
 
             newPalette[idx].locked = locked;
 
+            setAction(locked ? 'lock' : 'unlock');
+
+            setChosenColor(color);
+
+            /**
+             * setPalette(newPalette); tidak akan memicu render ulang karena react masih menganggap array yang di-assign masih array yang sama.
+             * Untuk mengatasi hal ini, bisa digunakan spread operator agar array dibentuk ulang menjadi array baru setPalette([...newPalette]);.
+             */
+
+            setPalette([...newPalette]);
+
+
+        clearAction();
+
+        } else {
+
+            console.log('Warna yang hendak dikunci tidak ditemukan.');
+
         }
-
-
-        /**
-         * setPalette(newPalette); tidak akan memicu render ulang karena react masih menganggap array yang di-assign masih array yang sama.
-         * Untuk mengatasi hal ini, bisa digunakan spread operator agar array dibentuk ulang menjadi array baru setPalette([...newPalette]);.
-         */
-
-        setPalette([...newPalette]);
 
     }
 
@@ -97,10 +115,15 @@ export default function PaletteGeneratorPage()
 
 
     return(
+
         <main className="min-h-screen flex flex-col justify-center items-center">
+
             <div className="text-center">
+
                 <h1 className="text-5xl font-bold">Generator Palette Warna</h1>
+
                 <p className="my-8">Klik tombol untuk mendapatkan kombinasi warna baru</p>
+
             </div>
 
             <button type="button" className="cursor-pointer px-6 py-3 rounded-4xl bg-blue-600 text-white text-lg font-semibold hover:bg-blue-700 hover:scale-105 transition-transform mb-8" onClick={() => handleGeneratePalette()}>Generate Palette</button>
@@ -128,7 +151,7 @@ export default function PaletteGeneratorPage()
                                 }                                
 
                                 {
-                                    notifVisible && pal.color === copiedColor && <div className="bg-slate-600 absolute top-3 left-3 py-1 px-2 rounded-md">Disalin!</div>
+                                    action && pal.color === chosenColor && <div className="bg-slate-600 absolute top-3 left-3 py-1 px-2 rounded-md">{action === 'copy' ? "Disalin!" : action === 'lock' ? "Dikunci!" : "Dibuka!"}</div>
                                 }
                                 
                             </div>
@@ -141,6 +164,7 @@ export default function PaletteGeneratorPage()
                 }
 
             </div>
+            
         </main>
     );
 }
